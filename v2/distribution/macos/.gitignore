@@ -1,0 +1,8 @@
+# Build artifacts — generated locally; do not commit installers or staged payloads.
+output/
+resources/Beta.stemrack
+send-to-testers/*.pkg
+send-to-testers/update-manifest.json
+update-channel.json
+*.zip
+*.pkg

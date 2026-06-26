@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+
+# Vendored Rubber Band source is fetched by scripts/fetch-rubberband.sh, not committed.
+native/rubberband/vendor/
+
+# Compiled native addon
+*.node
+
+# Local app data / scratch
+.DS_Store
+*.log
+tmp/

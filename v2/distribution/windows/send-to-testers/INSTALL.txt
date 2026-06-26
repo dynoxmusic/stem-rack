@@ -1,0 +1,52 @@
+Stem Rack — Windows beta install (no dev tools required)
+=========================================================
+
+What you need: Windows 10 or 11 (64-bit). Nothing else to install first.
+
+INSTALL
+-------
+1. Double-click:  StemRack-0.1.0-beta.8-Windows-x64.exe
+2. Follow the prompts (choose install folder if asked).
+3. Open **Stem Rack** from the Start menu or desktop shortcut.
+
+   First launch only: if SmartScreen says the app is unrecognized,
+   click **More info** → **Run anyway**.
+
+4. Import your beta pack (.stemrack) if you were sent one separately.
+5. Open **FL Studio** (or your DAW).
+6. Rescan plugins, then load **Stem Rack Connect** (VST3).
+7. In Stem Rack, turn on playlist sync when Connect shows as connected.
+
+   If FL does not see Connect after install, open Stem Rack once (it copies
+   the plugin to your VST3 folders). If that still fails, run Stem Rack
+   as administrator once, or copy `Stem Rack Connect.vst3` from the install
+   folder's `resources` subfolder to your DAW's VST3 path.
+
+UPDATES (after the first install)
+---------------------------------
+Open Stem Rack → sidebar **User** → **Check for updates**.
+
+If an update is available, click **Download update**. The installer saves to
+your Downloads folder — run it like the first time. Your library is kept.
+
+UNINSTALL
+---------
+Windows Settings → Apps → **Stem Rack** → Uninstall
+
+This removes the app and Stem Rack Connect from standard VST3 folders.
+Your library in `%APPDATA%\Stem Rack` is kept unless you delete it manually.
+
+TROUBLESHOOTING
+---------------
+• FL doesn't see Connect → quit FL completely, open Stem Rack once, rescan VST3.
+• SmartScreen warning → More info → Run anyway (unsigned beta build).
+• MP3 in Stem Cutter → works in beta.2+; use WAV if you're on an older build.
+• Need help → contact the person who sent you this folder.
+
+WHAT'S NEW IN BETA.8
+--------------------
+• Stem Cutter: MP3 loops no longer lose intro/outro from bogus gapless tags.
+• Stem Cutter: quiet musical intros are kept (only true encoder silence trimmed).
+• Weave: stretch/pitch fix when playing multiple stems together.
+• Weave: compact empty lines + per-stem waveform visualizer (beta.7).
+• Windows installer + Connect VST3 auto-install on first launch.

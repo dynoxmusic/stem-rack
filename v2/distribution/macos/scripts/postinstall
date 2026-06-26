@@ -1,0 +1,34 @@
+#!/bin/bash
+# PKG postinstall — try to install Connect VST3 for the logged-in user.
+# Must always exit 0: a plugin copy failure must not roll back the app install.
+set -uo pipefail
+
+LOG="/var/log/stemrack-install.log"
+exec >>"$LOG" 2>&1
+echo "=== postinstall $(date) ==="
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=plugin-lib.sh
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/plugin-lib.sh"
+
+APP_PATH="/Applications/Stem Rack.app"
+CONSOLE_USER="$(stemrack_console_user)"
+USER_HOME="$(stemrack_user_home "$CONSOLE_USER")"
+
+if [[ ! -d "$APP_PATH" ]]; then
+  stemrack_log "WARNING: Stem Rack.app missing at $APP_PATH — skipping plugin install."
+  exit 0
+fi
+
+if [[ -z "$CONSOLE_USER" || -z "$USER_HOME" || ! -d "$USER_HOME" ]]; then
+  stemrack_log "WARNING: Could not resolve console user — plugin installs on first app launch."
+  exit 0
+fi
+
+if stemrack_install_connect_from_app "$APP_PATH" "$USER_HOME" "$CONSOLE_USER"; then
+  stemrack_log "Connect plugin installed for $CONSOLE_USER."
+else
+  stemrack_log "WARNING: Connect auto-install skipped — open Stem Rack once to finish plugin setup."
+fi
+exit 0

@@ -1,0 +1,6 @@
+#!/bin/bash
+# PKG preinstall — quit Stem Rack if running so files can be replaced.
+set -euo pipefail
+osascript -e 'tell application "Stem Rack" to quit' 2>/dev/null || true
+sleep 0.5
+exit 0

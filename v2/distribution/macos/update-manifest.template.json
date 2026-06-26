@@ -1,0 +1,5 @@
+{
+  "version": "0.1.0-beta.5",
+  "pkgUrl": "https://YOUR-HOST/StemRack-0.1.0-beta.5-macOS.pkg",
+  "notes": "Connect preview loading fix, faster BPM sync, Connect reliability (v0.2.5), weave shuffle fix."
+}

@@ -1,0 +1,23 @@
+{
+  "files": [
+    "src/**/*",
+    "package.json",
+    "native/rubberband/build/**/*",
+    "!distribution{,/**}",
+    "!bridge-plugin{,/**}",
+    "!scripts{,/**}",
+    "!docs{,/**}",
+    "!seed{,/**}",
+    "!.tmp-*{,/**}",
+    "!**/*.pkg",
+    "!**/*.zip",
+    "!**/*.exe",
+    "!**/native/rubberband/vendor{,/**}"
+  ],
+  "asarUnpack": [
+    "**/*.node",
+    "**/node_modules/better-sqlite3/**",
+    "**/node_modules/ffmpeg-static/**",
+    "**/src/main/render-worker.js"
+  ]
+}

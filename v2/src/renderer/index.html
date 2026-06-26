@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" data-mood="default" data-theme="dark" data-surface="matte">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob:; script-src 'self'" />
+<title>Stem Rack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+    <div class="orb o4"></div>
+    <div class="orb o5"></div>
+    <div class="orb o6"></div>
+  </div>
+  <div class="bg-liquid" id="bgLiquid" aria-hidden="true"></div>
+  <div class="bg-space-particles" id="bgSpaceParticles" aria-hidden="true"></div>
+  <canvas class="bg-space-grid" id="bgSpaceGrid" aria-hidden="true" hidden></canvas>
+  <div class="bg-nebula" id="bgNebula" aria-hidden="true" hidden>
+    <canvas class="bg-nebula-aurora" id="bgNebulaAurora"></canvas>
+    <div class="bg-nebula-vignette"></div>
+  </div>
+  <canvas class="bg-nebula-grid" id="bgNebulaGrid" aria-hidden="true" hidden></canvas>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg class="app-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="logo-sheet" d="M6.25 3.25h7.35L16.75 6.4V20c0 .69-.56 1.25-1.25 1.25H6.25A1.25 1.25 0 0 1 5 20V4.25c0-.69.56-1.25 1.25-1.25Z"/>
+          <path class="logo-fold" d="M13.6 3.25V6.4h3.35"/>
+          <rect class="logo-wave" x="8.1" y="12.2" width="1.55" height="3.6" rx=".78"/>
+          <rect class="logo-wave" x="10.35" y="10.6" width="1.55" height="6.8" rx=".78"/>
+          <rect class="logo-wave" x="12.6" y="11.35" width="1.55" height="5.3" rx=".78"/>
+          <rect class="logo-wave" x="14.85" y="9.85" width="1.55" height="7.5" rx=".78"/>
+        </svg>
+      </div>
+      <div class="name">Stem Rack</div><button class="themebtn" id="themeBtn" title="Toggle dark mode" aria-pressed="true"><svg class="ic-moon" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M18.9 5.1l-1.5 1.5M6.6 17.4l-1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="side-scroll">
+      <div class="smart" id="smart"></div>
+      <div class="side-label">Folders <button type="button" title="New folder" id="newFolderSide">+</button></div>
+      <div class="folders" id="folders"></div>
+      <div class="side-import">
+        <button type="button" class="side-import-btn" id="importPackBtn">Import pack…</button>
+        <p class="side-import-hint">Share a <code>.stemrack</code> file</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="user-panel" id="userPanel" hidden>
+      <div class="user-head"><h2>User</h2><p class="user-sub">Your author tag travels with every sound you import — so collaborators know who made what.</p></div>
+      <div class="user-block">
+        <label class="user-label" for="userName">Display name / author</label>
+        <input class="inp user-name" id="userName" placeholder="e.g. dynox" autocomplete="off" maxlength="48" />
+      </div>
+      <div class="user-block">
+        <div class="user-label">Interface style</div>
+        <p class="user-hint">Panel shape and depth — mixes with any color mood and light/dark mode.</p>
+        <div class="surface-grid" id="surfaceGrid"></div>
+      </div>
+      <div class="user-block">
+        <div class="user-label">Color mood</div>
+        <p class="user-hint">Accent palette and background glow — independent of interface style above.</p>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <div class="user-block user-fx-block" id="glassFxBlock" hidden>
+        <div class="user-label">Background effects</div>
+        <p class="user-hint">Glass only — off by default. Enable if your machine handles it comfortably.</p>
+        <div class="user-fx-list">
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgMotionBtn" aria-pressed="false">
+              <div class="tl">Ambient motion<span class="fx-desc">Slow drifting color fields</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase GPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">Uses extra GPU while on — turn off if the app feels sluggish.</span>
+            </span>
+          </div>
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgLiquidBtn" aria-pressed="false">
+              <div class="tl">Cursor aura<span class="fx-desc">Soft glow follows your pointer</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase CPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">Runs a live animation loop — heavier on older or low-power machines.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="user-block user-fx-block" id="spaceFxBlock" hidden>
+        <div class="user-label">Background effects</div>
+        <p class="user-hint">Space only — off by default. Enable if your machine handles it comfortably.</p>
+        <div class="user-fx-list">
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgSpaceParticlesBtn" aria-pressed="false">
+              <div class="tl">Floating particles<span class="fx-desc">Theme-colored dust in the wind</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase CPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">Runs a live animation loop — heavier on older or low-power machines.</span>
+            </span>
+          </div>
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgSpaceDotsBtn" aria-pressed="false">
+              <div class="tl">Interactive dot grid<span class="fx-desc">Background grid reacts to your cursor</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase CPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">Canvas animation loop — heavier on low-power machines.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="user-block user-fx-block" id="nebulaFxBlock" hidden>
+        <div class="user-label">Nebula background</div>
+        <p class="user-hint">Colors follow your color mood. Turn layers off to save GPU/CPU.</p>
+        <div class="user-fx-list">
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgNebulaAuroraBtn" aria-pressed="true">
+              <div class="tl">Aurora<span class="fx-desc">Animated gradient wash behind the UI</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase GPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">WebGL shader — turn off if the app feels sluggish.</span>
+            </span>
+          </div>
+          <div class="user-fx-row">
+            <button type="button" class="toggle user-fx-toggle" id="bgNebulaDotsBtn" aria-pressed="true">
+              <div class="tl">Dot grid<span class="fx-desc">Interactive grid that reacts to your cursor</span></div>
+              <div class="sw" aria-hidden="true"></div>
+            </button>
+            <span class="cpu-warn" tabindex="0" role="note" aria-label="May increase CPU usage while enabled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="cpu-tip">Canvas animation loop — heavier on low-power machines.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="user-block">
+        <div class="user-label">App updates</div>
+        <p class="user-hint">Installed from the beta installer? Check here instead of hunting for a new download.</p>
+        <div class="export-cache-row">
+          <span class="export-cache-stats" id="appVersionLine">—</span>
+          <div class="export-cache-actions">
+            <button type="button" class="btn ghost sm" id="updateCheckBtn">Check for updates</button>
+            <button type="button" class="btn sm" id="updateDownloadBtn" hidden>Download update</button>
+          </div>
+        </div>
+        <p class="user-hint update-notes" id="updateNotes" hidden></p>
+      </div>
+      <div class="user-block">
+        <div class="user-label">DAW export cache</div>
+        <p class="user-hint">Pre-stretched WAVs for drag-and-drop into your DAW. Oldest files are removed automatically when the cache exceeds ~1&nbsp;GB or 96 clips.</p>
+        <div class="export-cache-row">
+          <span class="export-cache-stats" id="exportCacheStats">—</span>
+          <div class="export-cache-actions">
+            <button type="button" class="btn ghost sm" id="exportCacheReveal">Open folder</button>
+            <button type="button" class="btn ghost sm" id="exportCacheClear">Clear cache</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="weave-panel" id="weavePanel" hidden>
+      <div class="weave-head">
+        <h2>Weave</h2>
+        <p class="weave-sub">Layer stems by tag — each line pulls a random match from your library, time-stretched to your project BPM and key. All layers play together locally (Connect handles one stream at a time).</p>
+      </div>
+      <div class="weave-toolbar">
+        <button type="button" class="btn primary weave-play-btn" id="weavePlayBtn" title="Play all lines">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+          <span id="weavePlayLbl">Play weave</span>
+        </button>
+        <button type="button" class="btn" id="weaveShuffleBtn" title="Reroll every unlocked line">Shuffle all</button>
+        <button type="button" class="btn weave-drag-btn" id="weaveDragBtn" title="Hold and drag all lines into your DAW — stretched to project BPM, key, and bar length" disabled>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Drag all</span>
+        </button>
+        <span class="weave-sync-lbl tnum" id="weaveSyncLbl" hidden></span>
+        <label class="weave-scope-wrap">
+          <span class="weave-scope-lbl">Pool</span>
+          <select class="inp weave-scope" id="weaveScope" title="Where random picks come from">
+            <option value="all">Entire library</option>
+            <option value="folder">Last browsed folder</option>
+          </select>
+        </label>
+        <div class="spacer"></div>
+        <button type="button" class="btn ghost" id="weaveAddLine" title="Add another tag line (max 8)">+ Add line</button>
+      </div>
+      <div class="weave-lines" id="weaveLines"></div>
+    </div>
+
+    <div class="stem-cutter-panel" id="stemCutterPanel" hidden>
+      <div class="stem-cutter-head">
+        <h2>Stem Cutter</h2>
+        <p class="stem-cutter-sub">Drop a loop WAV or MP3 — MP3s are converted and encoder silence at the edges is trimmed automatically. Finish importing or discard before starting another loop.</p>
+      </div>
+      <div class="stem-dropzone" id="stemDropzone">
+        <div class="ui"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12V9M7 12V6M10 12v6M13 12V7M16 12v5M19 12V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div><div class="dz-t">Drop your loop here</div><div class="dz-s">WAV or MP3 · one file at a time</div></div>
+      </div>
+      <div class="stem-verify" id="stemVerify" hidden>
+        <div class="stem-verify-head">
+          <div><div class="stem-verify-title" id="stemVerifyTitle">Verify stems</div><div class="stem-verify-fn" id="stemVerifyFn"></div></div>
+          <button type="button" class="btn ghost" id="stemDiscardBtn">Discard</button>
+        </div>
+        <div class="stem-shared-meta">
+          <div class="stem-shared-label">Defaults for all stems</div>
+          <div class="stem-shared-row">
+            <div class="field stem-field-inline"><label>Folder</label><select class="inp" id="stemFolder"></select></div>
+            <div class="field stem-field-inline"><label>Key <span class="opt" id="stemKeyDetectHint"></span></label>
+              <div class="keyrow stem-keyrow" id="stemKeyRow">
+                <select class="inp ksel" id="stemRoot"></select>
+                <div class="qseg" id="stemQual"><button type="button" data-q="maj" class="on">maj</button><button type="button" data-q="min">min</button></div>
+                <button type="button" class="nokeybtn" id="stemNoKey"><span class="x"></span>No key</button>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Tags <span class="opt">— adds to every stem</span></label>
+            <div class="tagsug">
+              <div class="tagbox" id="stemTagBox"><input id="stemTagInput" placeholder="Add a tag…" autocomplete="off"></div>
+              <div class="tagsug-list" id="stemTagSug"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stem-list" id="stemList"></div>
+        <div class="stem-verify-foot">
+          <button type="button" class="btn" id="stemCancelVerify">Edit layout</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn primary" id="stemImportBtn">Import stems</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="library-panel" id="libraryPanel">
+    <div class="listbar">
+      <div class="search" id="search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" placeholder="Search by name, tag, key, or BPM…" autocomplete="off">
+        <span class="hk">hotkeys paused</span>
+      </div>
+      <div class="hist-btns" title="Undo / redo edits">
+        <button type="button" class="hist-btn" id="undoBtn" disabled title="Undo (⌘Z)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 6 6v0a6 6 0 0 1-6 6h-3" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="hist-btn" id="redoBtn" disabled title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 15 6-6m0 0-6-6m6 6H9a6 6 0 0 0-6 6v0a6 6 0 0 0 6 6h3" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="seg" id="qualFilter"><button data-q="all" class="on">All</button><button data-q="maj">Major</button><button data-q="min">Minor</button></div>
+      <div class="sortwrap">
+        <button class="sortbtn" id="sortBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h13M3 12h9M3 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m17 14 3 3 3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sortLabel">Date added</span></button>
+        <div class="menu" id="sortMenu"></div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <div class="ui"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V5m0 0L8 9m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div><div class="dz-t">Drop WAV files here</div><div class="dz-s">or click to browse · WAV only</div></div>
+    </div>
+
+    <div class="listhead">
+      <div class="h-play-spacer" aria-hidden="true"></div>
+      <div class="h-wave-spacer" aria-hidden="true"></div>
+      <button type="button" class="h-sort h-col-name" data-sort-col="name">Name<span class="sort-arrow" aria-hidden="true"></span></button>
+      <button type="button" class="h-sort h-col-author" data-sort-col="author">Author<span class="sort-arrow" aria-hidden="true"></span></button>
+      <button type="button" class="h-sort h-col-key" data-sort-col="key">Key<span class="sort-arrow" aria-hidden="true"></span></button>
+      <button type="button" class="h-sort h-col-bpm" data-sort-col="bpm">BPM<span class="sort-arrow" aria-hidden="true"></span></button>
+      <button type="button" class="h-sort h-col-fit" data-sort-col="fit" title="Compatibility with current project">Fit<span class="sort-arrow" aria-hidden="true"></span></button>
+    </div>
+    <div class="list" id="list"></div>
+    </div>
+  </main>
+
+  <footer class="transport" id="transport">
+    <div class="transport-group transport-group--knobs">
+      <div class="knob-wrap"><div class="knob" id="knob" title="Drag up to speed up, down to slow down"><div class="knob-well" aria-hidden="true"></div><div class="knob-cap"><div class="knob-pointer" id="knobPointer"></div></div></div><div class="lbl" id="speedLbl">1×</div><div class="sub">Speed</div></div>
+      <div class="knob-wrap"><div class="knob" id="volKnob" title="App preview volume — does not affect DAW output when connected"><div class="knob-well" aria-hidden="true"></div><div class="knob-cap"><div class="knob-pointer" id="volKnobPointer"></div></div></div><div class="lbl" id="volLbl">100%</div><div class="sub">Volume</div></div>
+    </div>
+
+    <div class="transport-sep" aria-hidden="true"></div>
+
+    <div class="transport-group transport-group--key">
+      <div class="keysel">
+        <div class="keybtn" id="keyBtn">
+          <div class="keybtn-body">
+            <span class="kl">Project key</span>
+            <span class="kv" id="keyVal">No key</span>
+          </div>
+          <button type="button" class="key-lock" id="keyLock" title="Lock pitch to project key on preview and drag" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.9"/></svg>
+          </button>
+          <svg class="keybtn-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="keypop" id="keyPop">
+          <button type="button" class="key-none" id="keyClear">None · native pitch</button>
+          <div class="qrow"><button data-pq="maj">Major</button><button data-pq="min" class="on">Minor</button></div>
+          <div class="piano" id="keyGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="sync-chip" id="playlistSync" title="When on, preview follows DAW transport and aligns to bars">
+      <span class="sync-chip-dot" aria-hidden="true"></span>
+      <span class="sync-chip-text">Playlist sync</span>
+      <span class="sync-chip-sub" id="playlistSyncSub">manual</span>
+    </button>
+
+    <div class="spacer transport-spacer"></div>
+
+    <div class="transport-group transport-group--playback" role="group" aria-label="Playback">
+      <button type="button" class="transport-skip-btn" id="transportRewind" title="Restart — press again quickly for previous" aria-label="Restart">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+      </button>
+      <button type="button" class="transport-play-btn" id="transportPlay" title="Play selected" aria-label="Play">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </button>
+      <button type="button" class="transport-skip-btn" id="transportForward" title="Next sound" aria-label="Next sound">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+      </button>
+    </div>
+
+    <div class="spacer transport-spacer"></div>
+
+    <div class="transport-group transport-group--daw">
+      <div class="engine" id="engineBadge" title="Time-stretch engine">Stretch<b>loading…</b></div>
+      <div class="daw-card" id="conn" title="DAW bridge — tempo and stretch follow your session when connected">
+        <div class="daw-card-main">
+          <div class="dot-c" aria-hidden="true"></div>
+          <div class="daw-card-copy">
+            <div class="ctxt" id="connTxt">Waiting<b>for plugin</b></div>
+            <div class="daw-meta" id="connMeta">Load Connect to stretch to BPM</div>
+          </div>
+        </div>
+        <div class="bpmstep">
+          <button type="button" id="bpmDown" aria-label="Decrease BPM">−</button>
+          <div class="bpmval-wrap">
+            <div class="bpmval tnum" id="bpmVal" title="Drag to change · double-click to type">140<small> BPM</small></div>
+            <input type="text" class="bpm-input tnum" id="bpmInput" inputmode="numeric" hidden aria-label="Project BPM">
+          </div>
+          <button type="button" id="bpmUp" aria-label="Increase BPM">+</button>
+        </div>
+        <button type="button" class="daw-link" id="connBtn" title="Pause Connect or resume listening for the Stem Rack Connect plugin">
+          <span id="connBtnLbl">Standalone</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay"><div class="box"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V5m0 0L7 10m5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h2>Drop to add to your library</h2><p>WAV files only</p></div></div>
+
+  <div class="scrim" id="scrim"><div class="popup" id="popup">
+    <div class="pop-head">
+      <div class="pwave" id="popWave"></div>
+      <div class="pt"><div class="ttl" id="popTitle">Add to library</div><div class="fn" id="popFn">loop.wav</div>
+        <div class="meta"><span>Length <b id="popLen">0:00</b></span><span id="popCountWrap" style="display:none"><b id="popCount">1</b> files</span></div></div>
+      <button class="pop-x" id="popX"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="pop-body">
+      <div class="field" id="nameField"><label>Name the loop</label><input class="inp" id="fName" placeholder="e.g. Midnight Keys"></div>
+      <div class="field"><label>Tags <span class="opt">— type to search or create</span></label>
+        <div class="tagsug">
+          <div class="tagbox" id="tagBox"><input id="tagInput" placeholder="Add a tag…" autocomplete="off"></div>
+          <div class="tagsug-list" id="tagSug"></div>
+        </div>
+      </div>
+      <div class="field"><label>Key <span class="opt" id="keyDetectHint"></span></label>
+        <div class="keyrow" id="keyRow">
+          <select class="inp ksel" id="fRoot"></select>
+          <div class="qseg" id="fQual"><button data-q="maj" class="on">maj</button><button data-q="min">min</button></div>
+          <button class="nokeybtn" id="fNoKey"><span class="x"></span>No key</button>
+        </div>
+      </div>
+      <div class="twocol">
+        <div class="field"><label>BPM <span class="opt">— manual</span></label><input class="inp tnum" id="fBpm" inputmode="numeric" placeholder="—"></div>
+        <div class="field" id="barsField"><label>Bar count <span class="opt" id="barsHint">— from length</span></label><input class="inp tnum" id="fBars" inputmode="numeric" placeholder="—"></div>
+      </div>
+      <div class="field"><label>Folder</label>
+        <select class="inp" id="fFolder"></select>
+        <div class="newfolder" id="newFolderWrap"><input class="inp" id="fNewFolder" placeholder="New folder name…" style="margin-top:8px"></div>
+      </div>
+      <div class="dupe" id="dupe"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg><span id="dupeTxt"></span></div>
+      <div class="dupe bars-warn" id="barsWarn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg><span id="barsWarnTxt" class="bars-warn-txt"></span><button type="button" class="btn ghost bars-warn-ok" id="barsWarnOk">OK, keep it</button></div>
+    </div>
+    <div class="pop-foot">
+      <button class="btn ghost" id="clearBtn" title="Reset carried-over fields">Clear</button>
+      <div class="spacer"></div>
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="addBtn">Add to library</button>
+    </div>
+  </div></div>
+
+  <div class="scrim" id="stemBpmScrim">
+    <div class="popup stem-bpm-popup" id="stemBpmPopup">
+      <div class="pop-head stem-bpm-head">
+        <div class="pt"><div class="ttl">Set tempo</div><div class="fn" id="stemBpmFn">loop.wav</div>
+          <div class="meta"><span>Length <b id="stemBpmLen">0:00</b></span><span id="stemBpmCountWrap" hidden> · <b id="stemBpmBarCount">—</b> bars</span></div></div>
+        <button class="pop-x" id="stemBpmX"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pop-body stem-bpm-body">
+        <div class="stem-bpm-prompt" id="stemBpmPrompt">
+          <div class="stem-bpm-prompt-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12V9M7 12V6M10 12v6M13 12V7M16 12v5M19 12V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="stem-bpm-prompt-ttl">Enter loop BPM</div>
+            <p>Type the tempo below, then hit <b>Prepare loop</b> — we trim silence only. Nudge bar alignment if needed; partial bars round up when you continue.</p>
+          </div>
+        </div>
+        <div class="stem-bpm-row">
+          <div class="field stem-bpm-field"><label>BPM</label><input class="inp tnum stem-bpm-inp" id="stemBpmInput" inputmode="numeric" placeholder="e.g. 140" autocomplete="off"></div>
+        </div>
+        <div class="stem-bpm-viz-wrap" id="stemBpmVizWrap" hidden>
+          <div class="stem-bpm-viz-toolbar">
+            <button type="button" class="stem-bpm-play-btn" id="stemBpmPlayBtn" title="Play / pause (Space)" aria-label="Play loop preview" aria-pressed="false" hidden>
+              <svg class="stem-bpm-play-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+              <svg class="stem-bpm-pause-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+            <button type="button" class="stem-bpm-zoom-btn" id="stemBpmZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+            <span class="stem-bpm-zoom-lbl tnum" id="stemBpmZoomLbl">100%</span>
+            <button type="button" class="stem-bpm-zoom-btn" id="stemBpmZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="stem-bpm-zoom-btn stem-bpm-zoom-fit" id="stemBpmZoomFit" title="Fit entire loop">Fit</button>
+          </div>
+          <canvas id="stemBpmCanvas" class="stem-bpm-canvas" aria-label="Loop waveform with bar grid"></canvas>
+          <div class="stem-bpm-viz-below" id="stemBpmVizBelow" hidden>
+            <div class="stem-bpm-key-hint" id="stemBpmKeyWrap" hidden><span id="stemBpmKeyDetectHint"></span></div>
+          </div>
+        </div>
+        <div class="stem-bpm-status" id="stemBpmVizFooter">
+          <p class="stem-bpm-readout" id="stemBpmReadout">Enter BPM, then hit Prepare loop.</p>
+          <div class="stem-bpm-tools" id="stemBpmTools" hidden>
+            <div class="stem-bpm-nudge" id="stemBpmNudge">
+              <span class="stem-bpm-nudge-lbl">Align</span>
+              <button type="button" class="stem-bpm-nudge-btn" id="stemBpmNudgeLeft" title="Nudge left −8 ms">←</button>
+              <button type="button" class="stem-bpm-nudge-btn" id="stemBpmNudgeRight" title="Nudge right +8 ms">→</button>
+            </div>
+          </div>
+        </div>
+        <div class="dupe stem-bpm-warn" id="stemBpmWarn">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span id="stemBpmWarnTxt"></span>
+        </div>
+      </div>
+      <div class="pop-foot">
+        <button class="btn" id="stemBpmCancel">Cancel</button>
+        <div class="spacer"></div>
+        <button class="btn primary" id="stemBpmContinue" disabled>Prepare loop</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="stemCutScrim">
+    <div class="popup stem-cut-popup" id="stemCutPopup">
+      <div class="pop-head">
+        <div class="pt"><div class="ttl">Cut layout</div><div class="fn" id="stemCutFn">loop.wav</div>
+          <div class="meta"><span><b id="stemCutBpmLbl">—</b> BPM</span><span id="stemCutBarsWrap"> · <b id="stemCutBars">—</b> bars</span></div></div>
+        <button class="pop-x" id="stemCutX"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pop-body">
+        <div class="seg stem-cut-mode" id="stemCutMode">
+          <button type="button" class="on" data-cut-mode="auto">Auto layout</button>
+          <button type="button" data-cut-mode="manual">Manual cut</button>
+        </div>
+        <div id="stemCutAutoPanel">
+          <div class="twocol">
+            <div class="field"><label>Loop preview (bars)</label><input class="inp tnum" id="stemCutPreview" inputmode="numeric" placeholder="e.g. 32" autocomplete="off"></div>
+            <div class="field"><label>Space between stems (bars)</label><input class="inp tnum" id="stemCutGap" inputmode="numeric" value="4"></div>
+          </div>
+          <div class="field"><label>Stem length (bars)</label><input class="inp tnum" id="stemCutStem" inputmode="numeric" value="8"></div>
+          <div class="stem-cut-stats" id="stemCutStats">Set preview, gap, and stem bar lengths.</div>
+          <div class="dupe stem-tail-warn" id="stemTailWarn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span id="stemTailWarnTxt"></span>
+            <label class="stem-trim-opt"><input type="checkbox" id="stemTrimTail"> Trim to <b id="stemTrimBars">—</b> bars (drop misaligned tail)</label>
+          </div>
+        </div>
+        <div id="stemCutManualPanel" hidden>
+          <div class="stem-cut-viz-wrap">
+            <canvas id="stemCutCanvas" class="stem-cut-canvas" aria-label="Loop waveform — click a bar to set start for the selected cut"></canvas>
+            <div class="stem-cut-viz-hint" id="stemCutVizHint">Click a bar to set start · scroll to zoom · each row can be a different length</div>
+          </div>
+          <div class="stem-manual-head">
+            <span class="stem-manual-lbl">Cuts</span>
+            <button type="button" class="btn ghost sm" id="stemManualAdd">+ Add cut</button>
+          </div>
+          <div class="stem-manual-list" id="stemManualList"></div>
+          <div class="stem-cut-stats" id="stemManualStats">Add cuts by bar — mix 8-bar, 16-bar, or any length.</div>
+        </div>
+      </div>
+      <div class="pop-foot">
+        <button class="btn" id="stemCutBack">← BPM</button>
+        <button class="btn" id="stemCutCancel">Cancel</button>
+        <div class="spacer"></div>
+        <button class="btn primary" id="stemCutGo" disabled>Cut stems</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="weavePickScrim">
+    <div class="popup weave-pick-popup" id="weavePickPopup">
+      <div class="pop-head">
+        <div class="pt">
+          <div class="ttl" id="weavePickTitle">Pick a sound</div>
+          <div class="fn" id="weavePickSub">—</div>
+        </div>
+        <button type="button" class="pop-x" id="weavePickX"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pop-body">
+        <div class="search weave-pick-search">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="weavePickSearch" placeholder="Search name, tag, key, BPM…" autocomplete="off">
+        </div>
+        <label class="weave-pick-filter"><input type="checkbox" id="weavePickTagOnly" checked> Only sounds with this tag</label>
+        <div class="weave-pick-list" id="weavePickList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="crop-scrim" id="cropScrim" hidden>
+    <div class="crop-popup" id="cropPopup">
+      <div class="crop-head">
+        <div><div class="crop-title">Crop folder cover</div><div class="crop-sub">Drag the frame to choose your crop · scroll to resize</div></div>
+        <button type="button" class="pop-x" id="cropX"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="crop-body">
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImg" alt="" draggable="false">
+          <div class="crop-box" id="cropBox"></div>
+        </div>
+      </div>
+      <div class="crop-foot">
+        <button type="button" class="btn" id="cropCancel">Cancel</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn primary" id="cropSave">Use cover</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".wav,audio/wav,audio/x-wav,audio/wave" multiple style="display:none">
+  <input type="file" id="stemFileInput" accept=".wav,.mp3,audio/wav,audio/mpeg,audio/mp3" style="display:none">
+  <input type="file" id="coverPhotoInput" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" style="display:none">
+  <div class="toast" id="toast"></div>
+  <div class="menu sound-menu" id="soundMenu" role="menu" aria-hidden="true"></div>
+  <div class="menu folder-menu" id="folderMenu" role="menu" aria-hidden="true"></div>
+
+  <div class="scrim" id="folderNameScrim" aria-hidden="true">
+    <div class="popup folder-name-popup" role="dialog" aria-labelledby="folderNameTitle">
+      <div class="pop-head">
+        <div class="pt"><div class="ttl" id="folderNameTitle">New folder</div></div>
+        <button type="button" class="pop-x" id="folderNameCancel" title="Cancel"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pop-body">
+        <div class="field" style="border-bottom:none;padding-bottom:0">
+          <label for="folderNameInp">Name</label>
+          <input class="inp" id="folderNameInp" placeholder="e.g. Drum loops" maxlength="64" autocomplete="off" />
+        </div>
+      </div>
+      <div class="pop-foot">
+        <button type="button" class="btn ghost" id="folderNameCancel2">Cancel</button>
+        <button type="button" class="btn primary" id="folderNameOk">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="nebula-bg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+Stem Rack — macOS beta install (no dev tools required)
+========================================================
+
+What you need: a Mac with Apple Silicon (M1/M2/M3). Nothing else to install first.
+
+INSTALL
+-------
+1. Double-click:  StemRack-0.1.0-beta.8-macOS.pkg
+2. Follow the prompts (enter your Mac password when asked).
+3. Open **Stem Rack** from Applications.
+
+   First launch only: if macOS says the app is from an unidentified developer,
+   right-click Stem Rack → **Open** → **Open** again.
+
+4. Import your beta pack (.stemrack) if you were sent one separately.
+5. Open **FL Studio** (or your DAW).
+6. Rescan plugins, then load **Stem Rack Connect** (VST3).
+7. In Stem Rack, turn on playlist sync when Connect shows as connected.
+
+UPDATES (after the first install)
+---------------------------------
+Open Stem Rack → sidebar **User** → **Check for updates**.
+
+If an update is available, click **Download update**. The installer opens from
+your Downloads folder — run it like the first time. Your library is kept.
+
+UNINSTALL
+---------
+Applications → double-click **Uninstall Stem Rack.command**
+
+You can keep or delete your library when prompted.
+
+TROUBLESHOOTING
+---------------
+• FL doesn’t see Connect → quit FL completely, reopen, rescan VST3.
+• Install says “failed” → try beta.8; if Stem Rack is already in Applications, open it once (plugin installs on launch).
+• MP3 in Stem Cutter → works in beta.2+; use WAV if you’re on an older build.
+• Need help → contact the person who sent you this folder.
+
+WHAT’S NEW IN BETA.8
+--------------------
+• Stem Cutter: MP3 loops no longer lose intro/outro from bogus gapless tags.
+• Stem Cutter: quiet musical intros are kept (only true encoder silence trimmed).
+• Weave: stretch/pitch fix when playing multiple stems together.
+• Weave: compact empty lines + per-stem waveform visualizer (beta.7).
+• Installer size fixed (~130 MB) and install no longer fails at Summary (beta.6–7).

@@ -1,0 +1,26 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies & native build artifacts (v2)
+v2/node_modules/
+v2/native/rubberband/vendor/
+v2/native/rubberband/build/
+**/*.node
+
+# JUCE / plugin build tree — fetched and compiled locally
+v2/bridge-plugin/build/
+
+# Distribution outputs — ship via GitHub Releases, not the repo
+v2/distribution/**/output/
+v2/distribution/**/send-to-testers/*.pkg
+v2/distribution/**/send-to-testers/*.exe
+v2/distribution/**/send-to-testers/update-manifest.json
+v2/distribution/**/resources/Beta.stemrack
+v2/distribution/**/update-channel.json
+*.zip
+
+# Logs & scratch
+*.log
+v2/tmp/
+.tmp-*

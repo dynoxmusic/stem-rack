@@ -1,0 +1,11 @@
+{
+  "example-loop.wav": {
+    "name": "Example Loop",
+    "bpm": 140,
+    "bars": 4,
+    "keyRoot": 0,
+    "keyQuality": "maj",
+    "tags": ["loop", "melodic"],
+    "folder": "Melodics"
+  }
+}

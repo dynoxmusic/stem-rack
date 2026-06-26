@@ -1,0 +1,10 @@
+#pragma once
+
+// STEMRACK_CONNECT_VERSION_LABEL is set by CMake (e.g. "v0.2.0").
+#ifndef STEMRACK_CONNECT_VERSION_LABEL
+ #define STEMRACK_CONNECT_VERSION_LABEL "v0.2.4-dev"
+#endif
+
+#ifndef STEMRACK_CONNECT_VERSION
+ #define STEMRACK_CONNECT_VERSION "0.2.4-dev"
+#endif
